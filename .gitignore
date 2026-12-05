@@ -1,0 +1,15 @@
+# Python / uv
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Large files: keep out of git, share via drive
+data/raw/
+weights/
+*.pt
+*.pth
+*.onnx
+
+# Notebooks checkpoints
+.ipynb_checkpoints/

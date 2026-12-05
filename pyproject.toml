@@ -1,7 +1,32 @@
 [project]
 name = "dig-img-project"
 version = "0.1.0"
-description = "Add your description here"
+description = "Automated PCB defect and component inspection: classical DIP vs deep learning"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy",
+    "opencv-python",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Every folder under src/ that has an __init__.py is importable after `uv sync`:
+#   import pcbqc
+#   from copper_trace.inspector_classical import Inspector
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/pcbqc",
+    "src/copper_trace",
+    "src/component_presence",
+    "src/resistor_value",
+    "src/integration",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

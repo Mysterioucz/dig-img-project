@@ -1,7 +1,6 @@
 # PCB copper-track defect detection
 
-Classical image processing vs deep learning on the Kaggle PCB_DATASET (6 defect classes).
-Scope: copper-track defects only.
+Classical image processing vs deep learning on the Kaggle PCB_DATASET (6 defect classes)
 
 ## Setup
 

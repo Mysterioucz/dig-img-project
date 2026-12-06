@@ -1,0 +1,7 @@
+{
+ "fps": 5.24,
+ "imgsz": 1280,
+ "device": "cpu",
+ "weights": "weights/yolo11n_model_copper_track.pt",
+ "note": "repo's released weights; test boards seen in its training (leaked upper bound), imgsz 1280"
+}

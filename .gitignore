@@ -1,15 +1,11 @@
 # Python / uv
 __pycache__/
-*.egg-info/
 .venv/
 .pytest_cache/
+.DS_Store
 
-# Large files: keep out of git, share via drive
-data/raw/
+# Large / regenerable: run `python -m dataset.prepare` or train again
+data/pcb/
+runs/
 weights/
 *.pt
-*.pth
-*.onnx
-
-# Notebooks checkpoints
-.ipynb_checkpoints/

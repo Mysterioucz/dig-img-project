@@ -1,0 +1,7 @@
+{
+ "fps": 14.01,
+ "imgsz": 640,
+ "device": "cpu",
+ "weights": "weights/E0_best.pt",
+ "note": "repo recipe (YOLO11n, stage 1) retrained on our board-disjoint train split, seed 42"
+}

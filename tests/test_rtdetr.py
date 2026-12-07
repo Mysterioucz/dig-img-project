@@ -32,7 +32,7 @@ def test_default_device_cuda():
     with mock.patch.object(torch.cuda, "is_available", return_value=True):
         from dataset.rtdetr import default_device
 
-        assert default_device() == "0"
+        assert default_device() == "cuda:0"
 
 
 def test_default_device_mps():

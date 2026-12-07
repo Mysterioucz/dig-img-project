@@ -32,7 +32,7 @@ RTDETR_AUG_OVERRIDES = dict(
 def default_device() -> str:
     import torch
 
-    return "0" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    return "cuda:0" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 
 
 def default_batch(device: str) -> int:

@@ -1,7 +1,7 @@
 # Report Notes: E2 — RT-DETR Model Understanding & Analysis (Art)
 
 > Complementary to `docs/person1_notes.md` (Chat: Dataset, Image Processing, E0 Baseline) and `docs/art_literature.md` (Art: 2 IEEE Xplore papers — Zhao et al., CVPR 2024; Li & Guo, IEEE ICICML 2025).
-> Numbers for `E2_rtdetr` (640 px) and `E2_rtdetr_1024` (1024 px) will be filled from `results/E2_rtdetr/metrics.json`, `results/E2_rtdetr_1024/metrics.json`, and `results/comparison.csv` once the Colab & Kaggle GPU runs complete.
+> Quantitative rows are synced from `results/E2_rtdetr/metrics.json`, `results/E2_rtdetr_150ep/metrics.json`, and `results/comparison.csv` (Kaggle `E2_rtdetr_1024` remains a failed 50-epoch ablation).
 
 ---
 
@@ -57,30 +57,34 @@ All models are evaluated through the exact same contract (`src/dataset/evaluate.
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | **E0** | YOLO11n (repo recipe, early stop ep 22) | 640 | 22 | 0.373 | 0.209 | 0.257 | 0.196 | 0.025 | 0.063 | 14.0 | Apple M2 (MPS/CPU) |
 | **E0_full50** | YOLO11n (same recipe, `patience=0`) | 640 | 50 | 0.465 | 0.335 | 0.353 | 0.296 | 0.034 | 0.104 | 11.9 | Apple M2 (MPS/CPU) |
-| **E2_rtdetr** | RT-DETR-L (`AdamW`, `AUGMENT`, FP32, `batch=8`) | 640 | 50 | 0.199 | 0.308 | 0.058 | 0.067 | 0.016 | 0.027 | 9.73 | Google Colab Pro (T4, ~81 min) |
+| **E2_rtdetr** | RT-DETR-L (`AdamW`, `AUGMENT`, FP32, `batch=8`, `lr0=1e-4`) | 640 | 50 | 0.199 | 0.308 | 0.058 | 0.067 | 0.016 | 0.027 | 9.73 | Google Colab Pro (T4, ~81 min) |
+| **E2_rtdetr_150ep** | RT-DETR-L (`AdamW`, `AUGMENT`, FP32, `batch=8`, `lr0=2e-4`) | 640 | 150 | 0.202 | 0.351 | 0.064 | 0.068 | 0.007 | 0.022 | 9.81 | Google Colab Pro (T4, **4.73 h** train) |
 | **E2_rtdetr_1024** | RT-DETR-L (`AdamW`, `AUGMENT`, FP32, `batch=4`) | 1024 | 50 | 0.000 | 0.003 | 0.000 | 0.000 | 0.000 | 0.000 | 5.75 | Kaggle GPU (T4 x2, ~181 min) |
 
 *(Reference-only leaked weights from the reference repo: `E0_repo_640` mAP50=0.435, `E0_repo_1280` mAP50=0.680 — trained on 3 datasets including our test boards, so not directly comparable.)*
 
-### Per-Class Breakdown (`E2_rtdetr` 640 px)
-- **`missing_hole`**: `AP50 = 0.273`, **`Recall = 0.861`** (strongest class — clear circular geometry)
-- **`short`**: `AP50 = 0.054`, `Recall = 0.373`
-- **`mouse_bite`**: `AP50 = 0.035`, `Recall = 0.310`
-- **`open_circuit`**: `AP50 = 0.023`, `Recall = 0.304`
-- **`spur`**: `AP50 = 0.012`, `Recall = 0.000`
-- **`spurious_copper`**: `AP50 = 0.004`, `Recall = 0.000`
+### Per-Class Breakdown (`E2_rtdetr` 50 ep vs `E2_rtdetr_150ep` 640 px)
+| Class | `E2_rtdetr` AP50 / R | `E2_rtdetr_150ep` AP50 / R |
+|---|---|---|
+| **`missing_hole`** | 0.273 / **0.861** | **0.283** / **0.934** |
+| **`mouse_bite`** | 0.035 / 0.310 | **0.059** / **0.442** |
+| **`open_circuit`** | 0.023 / 0.304 | 0.030 / 0.384 |
+| **`short`** | **0.054** / 0.373 | 0.022 / 0.345 |
+| **`spur`** | 0.012 / 0.000 | 0.011 / 0.000 |
+| **`spurious_copper`** | 0.004 / 0.000 | 0.005 / 0.000 |
 
 ---
 
 ## Criterion 6: Analysis, Limitations & Q&A Prep
 
 ### 1. Key Experimental Findings
-1. **Why YOLO11n (`E0_full50`, `mAP50=0.296`) outperforms RT-DETR-L (`E2_rtdetr`, `mAP50=0.067`) on 420 board-disjoint images:**
+1. **150-epoch extension (`E2_rtdetr_150ep`, `mAP50=0.068`) vs 50-epoch (`E2_rtdetr`, `mAP50=0.067`):** Tripling the schedule (+`lr0=2e-4`) lifted **recall** (0.351 vs 0.308) and per-class AP on several classes (`missing_hole`, `mouse_bite`) but overall test mAP50 barely moved — still far below `E0_full50` (0.296), confirming the bottleneck is data diversity (5 boards) + query over-prediction, not epoch budget alone.
+2. **Why YOLO11n (`E0_full50`, `mAP50=0.296`) outperforms RT-DETR-L (`E2_rtdetr_150ep`, `mAP50=0.068`) on 420 board-disjoint images:**
    - **Inductive bias & parameter efficiency:** `YOLO11n` (~2.6M params) has strong CNN translation-equivariance that generalizes well from only **5 unique training boards (420 images)**. `RT-DETR-L` (~32M params) relies on global self-attention + 300 Hungarian-matched queries, which require far more training diversity and longer schedules (100–200+ epochs) to converge.
    - **Query over-prediction:** Because `rtdetr.py` evaluates at `conf=0.001` (matching `evaluate.py`), RT-DETR emitted `45,900` raw boxes across 153 images (300 queries/image), causing high background false positives on `missing_hole` (`782` background FP vs `103` TP) despite achieving **86.1% Recall** on `missing_hole`.
-2. **Why `E2_rtdetr_1024` collapsed (`mAP50=0.000`):**
+3. **Why `E2_rtdetr_1024` collapsed (`mAP50=0.000`):**
    - Increasing input resolution to `1024×1024` forced `batch=4` (to fit 15 GB VRAM in FP32) and increased spatial encoder tokens by `2.56×`. With only 50 epochs and `lr0=1e-4`, Hungarian matching never stabilized on the 5 training boards.
-3. **Gap vs Published Literature (Li & Guo, ICICML 2025 on PKU-PCB):**
+4. **Gap vs Published Literature (Li & Guo, ICICML 2025 on PKU-PCB):**
    - Published papers typically report >90% mAP50 on PKU-PCB using **random image-level splits** (same 10 boards in train & test) and 100–300 epochs. Our **board-disjoint split** enforces true unseen-board generalization.
 
 ### 2. Known Limitations & Failure Modes

@@ -100,6 +100,14 @@
           <td>Colab Pro T4 (~81m)</td>
         </tr>
         <tr>
+          <td><strong>E2_rtdetr_150ep</strong> (Art)</td>
+          <td>RT-DETR-L (<code>lr0=2e-4, FP32, batch=8</code>)</td>
+          <td class="num">640</td><td class="num">150</td>
+          <td class="num">0.202</td><td class="num">0.351</td><td class="num">0.064</td>
+          <td class="num"><strong>0.068</strong></td><td class="num">0.022</td><td class="num">9.81</td>
+          <td>Colab Pro T4 (~4.7h)</td>
+        </tr>
+        <tr>
           <td><strong>E2_rtdetr_1024</strong> (Art)</td>
           <td>RT-DETR-L (<code>AdamW, FP32, batch=4</code>)</td>
           <td class="num">1024</td><td class="num">50</td>
@@ -110,8 +118,8 @@
       </tbody>
     </table>
     <p style="margin-top:10px; font-size:0.9rem; color:var(--muted);">
-      <strong>เจาะรายคลาสของ <code>E2_rtdetr</code> (640 px):</strong>
-      <code>missing_hole</code> เก่งสุด (<strong>Recall 86.1%</strong>, AP50 = 0.273) รองลงมา <code>short</code> (0.054), <code>mouse_bite</code> (0.035), <code>open_circuit</code> (0.023), <code>spur</code> (0.012), <code>spurious_copper</code> (0.004)
+      <strong>เจาะรายคลาสของ <code>E2_rtdetr_150ep</code> (640 px):</strong>
+      <code>missing_hole</code> เก่งสุด (<strong>Recall 93.4%</strong>, AP50 = 0.283), <code>mouse_bite</code> (0.059), <code>open_circuit</code> (0.030), <code>short</code> (0.022), <code>spur</code> (0.011), <code>spurious_copper</code> (0.005). เทียบ 50 ep: mAP50 0.067→0.068 แต่ Recall รวม 0.308→0.351 — ยังต่ำกว่า <code>E0_full50</code> (mAP50 0.296)
     </p>
   </div>
 

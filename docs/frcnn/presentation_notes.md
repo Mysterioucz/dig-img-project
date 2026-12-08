@@ -144,6 +144,13 @@ At confidence ≥ 0.25: **694 of 728 defects found (95 %)**, only 34 missed. The
   `predictions.png` (05_short_01): an "open_circuit" on a correct track.
 - **It almost never confuses defect types** (only 7 class mix-ups in the confusion matrix). Errors are
   "defect vs no defect", not "which defect".
+- **Show this with the confusion matrix** `docs/frcnn/figures/confusion_matrix.png` (0.25 vs 0.965 side
+  by side). Read it as: the bottom row ("background" predicted as a defect) is the **false alarms**, the
+  right column (a real defect predicted as background) is the **misses**, and the 6×6 off-diagonal block is
+  wrong type (7 at 0.25, 3 at 0.965). Raising the threshold empties most of the bottom row
+  (1,238 → 198) and only grows the right column a little (31 → 76).
+  Its counts differ by about 3 from the table above because the confusion matrix (Ultralytics, same as
+  chat's evaluator) matches boxes ignoring class first; the table matches same-class only.
 
 ### 4.3 Boxes are found but loose: mAP50 vs mAP75
 
@@ -214,15 +221,41 @@ Full text in `docs/frcnn/literature.md`. Short version for slides:
 Paper 1 gives the two-stage design; paper 2 gives the small-object ability that PCB defects need.
 Our results reflect both: very high recall on tiny defects (FPN) and the speed cost of two stages.
 
+### 6.1 How we use each paper (figures taken from the papers)
+
+Paper figures cropped from the arXiv PDFs: `docs/frcnn/figures/paper/` (cite them on the slide as written
+under each one). Three slides pair a paper figure with the same idea in our model:
+
+| Figure | Paper part | What it shows about our model |
+|---|---|---|
+| `paper_pipeline_map.png` | Ren Fig. 2 + Fig. 3, Lin Fig. 3 | Each stage of our pipeline and the paper it comes from; what we kept vs changed |
+| `paper_vs_ours_anchors.png` | Ren Fig. 3 (RPN, k = 9 anchors) | Paper's anchors 128–512 px vs our defects (median 23 px) → we use 16–256 px |
+| `paper_vs_ours_fpn.png` | Lin Fig. 3 + Eq. (1) | Our real P2–P6 feature maps; Eq. 1 sends every defect (all 1,624) to P2 |
+
+Facts checked in the PDFs (quote these):
+
+| | Faster R-CNN paper (Ren) | FPN paper (Lin) | Ours |
+|---|---|---|---|
+| Backbone | ZF / VGG-16, one feature map (stride 16) | ResNet-50/101 + pyramid P2–P6 | ResNet-50 + FPN (torchvision v2, COCO weights) |
+| Anchors | 3 sizes 128², 256², 512² × 3 ratios = 9 per position (Sec. 3.3) | one size per level: 32²…512² on P2…P6 × 3 ratios (Sec. 4.1) | 16²…256² on P2…P6 × 3 ratios |
+| Input size | short side s = 600 | short side 800 | short side 800, long side ≤ 1333 |
+| RoI features | RoI pooling | RoI pooling 7×7 + two 1024-d fc; level by Eq. 1, k0 = 4 | RoIAlign 7×7, level by Eq. 1, k0 = 4 |
+| Proposals at test | 300 | – | 1000 (torchvision default) |
+
+Talking point: "From paper 1 we took the two-stage idea and the anchor-based RPN; from paper 2 the pyramid,
+and its Eq. 1 tells us every PCB defect is processed on P2, the 4-pixel-stride level. The only thing we had to
+change was the anchor size, because the papers were designed for COCO objects 5–20× bigger than our defects."
+
 ---
 
 ## 7. Suggested slides (5–6 slides)
 
 1. **Model and why**: two-stage detector + FPN, one sentence each; "glance, then zoom in" analogy.
-2. **Pipeline diagram** (section 2) with the one-stage vs two-stage table.
+2. **Pipeline diagram**: `paper_pipeline_map.png` (where each stage comes from), then
+   `paper_vs_ours_anchors.png` and `paper_vs_ours_fpn.png` for the literature link.
 3. **Setup vs baseline** (section 1 table, trimmed to 6 rows).
 4. **Results**: overall table + `comparison.png`; headline "mAP50 0.30 → 0.86, recall 19 % → 95 %".
-5. **What it gets wrong**: `predictions.png` + threshold table (4.2) + mAP50 vs mAP75.
+5. **What it gets wrong**: `confusion_matrix.png` + `predictions.png` + mAP50 vs mAP75.
 6. **Trade-offs**: advantages / disadvantages, speed 4.7 vs 15.3 FPS.
 
 ## 8. Likely Q&A
@@ -235,6 +268,18 @@ Our results reflect both: very high recall on tiny defects (FPN) and the speed c
 - **Did you tune on the test set?** No. Model selection used val boards only (08, 11); test boards
   (05, 06, 10) were used once at the end.
 - **Is it overfitting?** Test mAP50-95 0.423 vs val 0.451: close.
+- **Is there a leak? The result is suspiciously good.** Checked three ways (2026-12-08):
+  1. *Data:* train / val / test share no board and no file. Every test image differs from its closest
+     train image by RMS ≥ 9.9 on a 32×24 grey thumbnail; images of the same board differ by only 0.2.
+  2. *Code:* training reads only `train/` and `val/`; the test step reads only test **images**, never
+     their labels; starting weights are torchvision's COCO weights (everyday photos, no PCBs).
+  3. *Shuffle test:* scoring the predictions against the wrong image drops mAP50 from 0.857 to
+     **0.003** (same board, same defect type, other image) and **0.000** (random image). The
+     predictions depend on the actual defects in each picture.
+- **Shouldn't the baseline be the best?** No: the baseline is the *reference point*, the repo's recipe
+  re-run on our split. It is deliberately the starting recipe (nano model, 640 px, 10 frozen layers,
+  strong colour augmentation), and chat's notes already show it is under-trained. The experiments exist to
+  beat it.
 - **Why is it slow?** Two stages, 43 M parameters, larger input. Half the time is reading the 3000 px JPEG.
 - **Why change the anchors?** Defects are ~23 px after resizing; torchvision's smallest anchor is 32 px.
   16–256 px anchors match the defect sizes, and the pretrained weights still load because the number

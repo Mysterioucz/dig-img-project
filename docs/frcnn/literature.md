@@ -71,6 +71,17 @@ have high resolution but weak meaning. Small objects need both.
 - Tiny objects still need enough input resolution: shrink the image too much and the defect disappears
   before any pyramid level sees it.
 
+## Details we use, checked in the PDFs
+
+- Faster R-CNN (arXiv:1506.01497v3): anchors are "3 scales with box areas of 128², 256², and 512² pixels,
+  and 3 aspect ratios of 1:1, 1:2, and 2:1", so k = 9 per position (Sec. 3.3); images re-scaled so the
+  short side is s = 600; 300 proposals at test time; about 200 ms per image on COCO.
+- FPN (arXiv:1612.03144v2): one anchor scale per level, areas 32²…512² on P2…P6, 3 ratios (Sec. 4.1);
+  RoI-to-level rule, Eq. (1): k = ⌊k0 + log2(√(wh)/224)⌋ with k0 = 4; short side 800 px; RoI features
+  7×7 followed by two 1024-d fc layers.
+- Figures cropped from the PDFs: `docs/frcnn/figures/paper/` (Ren Fig. 2, Fig. 3 left; Lin Fig. 1, 2, 3).
+  Paired with our model in `paper_pipeline_map.png`, `paper_vs_ours_anchors.png`, `paper_vs_ours_fpn.png`.
+
 ## Summary table (for the slide)
 
 | Paper | Method | Strengths | Limitations |
@@ -87,3 +98,13 @@ have high resolution but weak meaning. Small objects need both.
 - **Limitation seen in our data:** loose boxes on tiny objects (mAP75 0.311 vs mAP50 0.857).
 
 Details and numbers: `docs/frcnn/presentation_notes.md`.
+
+## References (MLA 9)
+
+Lin, Tsung-Yi, et al. "Feature Pyramid Networks for Object Detection." *Proceedings of the IEEE Conference on
+Computer Vision and Pattern Recognition (CVPR)*, 2017, pp. 2117–2125. *arXiv*, arxiv.org/abs/1612.03144.
+
+Ren, Shaoqing, et al. "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks."
+*Advances in Neural Information Processing Systems*, vol. 28, 2015, pp. 91–99. *arXiv*, arxiv.org/abs/1506.01497.
+
+Figure credit lines for slides: "Figure: Ren et al. (2015), Fig. 3" / "Figure: Lin et al. (2017), Fig. 3".

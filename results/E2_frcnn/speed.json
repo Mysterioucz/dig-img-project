@@ -1,0 +1,8 @@
+{
+ "fps": 4.73,
+ "imgsz": "short side 800, long side <= 1333",
+ "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+ "weights": "weights/E2_frcnn_best.pt",
+ "best_epoch": 24,
+ "note": "Faster R-CNN R50-FPN v2 (COCO), short side 800, 16-256 px anchors, board-disjoint split, seed 42"
+}

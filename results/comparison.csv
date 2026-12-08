@@ -3,3 +3,4 @@ E0,0.3734,0.2091,0.2573,0.1958,0.0255,0.0625,14.01,0.4818,0.1557,0.0376,0.2112,0
 E0_full50,0.4647,0.3349,0.3534,0.2957,0.0341,0.1037,11.92,0.4486,0.3033,0.2181,0.3447,0.236,0.2238,"repo recipe retrained on our split, seed 42, all 50 epochs (early stopping off)"
 E0_repo_1280,0.8246,0.5669,0.6582,0.68,0.1409,0.2786,5.24,0.931,0.8054,0.6749,0.5136,0.7134,0.4419,"repo's released weights; test boards seen in its training (leaked upper bound), imgsz 1280"
 E0_repo_640,0.6477,0.4072,0.4971,0.4353,0.0967,0.1802,13.72,0.6532,0.3195,0.428,0.4701,0.404,0.3372,"repo's released weights; test boards seen in its training (leaked upper bound), imgsz 640"
+E2_frcnn,0.7696,0.9041,0.8167,0.857,0.3112,0.4226,4.73,0.694,0.9762,0.8035,0.9043,0.8871,0.8771,"Faster R-CNN R50-FPN v2 (COCO), short side 800, 16-256 px anchors, board-disjoint split, seed 42"

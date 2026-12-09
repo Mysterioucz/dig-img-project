@@ -1,0 +1,15 @@
+{
+  "id": "jaetanatpangpangpit/digim-e2-rt-detr-1024px-pcb-defect-detection",
+  "title": "DIGIM E2 RT-DETR 1024px PCB Defect Detection",
+  "code_file": "train_rtdetr_1024.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

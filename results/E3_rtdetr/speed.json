@@ -1,0 +1,7 @@
+{
+ "fps": 9.73,
+ "imgsz": 640,
+ "device": "cuda:0",
+ "weights": "weights/E3_rtdetr_best.pt",
+ "note": "RT-DETR-L with dataset.preprocess.AUGMENT, board-disjoint split, seed 42"
+}

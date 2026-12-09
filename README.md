@@ -68,5 +68,17 @@ model.train(..., **AUGMENT)                    # training augmentation (E2)
 noisy = add_gaussian(img, 15); clean = bilateral(noisy)   # E3
 ```
 
+## E1 template differencing + SVM
+
+Run `uv run python -m E1.template_svm` after dataset preparation. It extracts candidate boxes from
+differences against the clean templates, fits and calibrates the SVM on the training boards, and
+checks the validation split before writing test predictions and metrics to `results/E1_template_svm/`.
+
+Run `uv run python -m E1.template_svm_augmented` for a separate train-only augmentation
+experiment. Each training example contributes its original image pair, a paired horizontal flip,
+a paired vertical flip, and a 5% brighter defective image with unchanged reference. Boxes follow
+the flips; calibration remains grouped by the original board. Validation and test images remain
+unchanged. Outputs, including validation predictions, are in `results/E1_template_svm_augmented/`.
+
 Draw any experiment's predictions on test boards (TP green, FP red, missed yellow):
 `uv run python -m dataset.explore --pred <EXP>`

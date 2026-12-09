@@ -1,0 +1,23 @@
+{
+  "method": "macro average of per-class discrete P/R/F1; class-aware one-to-one matching at IoU >= 0.5",
+  "baseline_threshold_source": "validation discrete max-F1",
+  "augmented_threshold_source": "validation discrete max-F1",
+  "baseline": {
+    "confidence_threshold": 0.82802158,
+    "precision": 0.9120701818110731,
+    "recall": 0.9327613516900334,
+    "f1": 0.9222131517743023,
+    "map50": 0.8793644881206689,
+    "map50_95": 0.40951190660272146,
+    "fps": 14.42
+  },
+  "augmented": {
+    "confidence_threshold": 0.39448853,
+    "precision": 0.9078660196752586,
+    "recall": 0.9321931264367008,
+    "f1": 0.9192840267367743,
+    "map50": 0.886735726565505,
+    "map50_95": 0.41632082966783196,
+    "fps": 12.13
+  }
+}

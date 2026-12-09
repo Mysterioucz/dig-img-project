@@ -9,6 +9,7 @@ dependencies = [
     "matplotlib>=3.11.2",
     "numpy",
     "opencv-python",
+    "scikit-learn>=1.9.1",
     "ultralytics>=8.4.228",
 ]
 
@@ -20,7 +21,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/dataset"]
+packages = ["src/dataset", "src/E1"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

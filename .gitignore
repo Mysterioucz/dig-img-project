@@ -9,3 +9,7 @@ data/pcb/
 runs/
 weights/
 *.pt
+
+# Local downloaded reference PDFs
+docs/papers/
+docs/art/summary_th.*

@@ -1,0 +1,7 @@
+{
+ "fps": 9.81,
+ "imgsz": 640,
+ "device": "cuda:0",
+ "weights": "weights/E2_rtdetr_150ep_best.pt",
+ "note": "RT-DETR-L (AdamW, lr0=2e-4, FP32, AUGMENT, mosaic=0, batch=8, 150 ep, imgsz 640) on Colab Pro T4 (~4.73 h train)"
+}

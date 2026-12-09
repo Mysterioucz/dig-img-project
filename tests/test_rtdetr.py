@@ -11,7 +11,7 @@ from dataset.rtdetr import build_parser, default_batch, format_pred_lines
 
 def test_parser_defaults():
     a = build_parser().parse_args([])
-    assert a.exp == "E2_rtdetr"
+    assert a.exp == "E3_rtdetr"
     assert a.imgsz == 640
     assert a.model == "rtdetr-l.pt"
     assert not a.train
@@ -19,9 +19,9 @@ def test_parser_defaults():
 
 def test_parser_train_overrides():
     a = build_parser().parse_args(
-        ["--train", "--exp", "E2_rtdetr_1024", "--imgsz", "1024", "--epochs", "30",
+        ["--train", "--exp", "E3_rtdetr_1024", "--imgsz", "1024", "--epochs", "30",
          "--patience", "0", "--batch", "8", "--lr0", "0.001", "--model", "rtdetr-x.pt", "--device", "cpu"])
-    assert a.train and a.exp == "E2_rtdetr_1024" and a.imgsz == 1024
+    assert a.train and a.exp == "E3_rtdetr_1024" and a.imgsz == 1024
     assert a.epochs == 30 and a.patience == 0 and a.batch == 8
     assert a.lr0 == 0.001 and a.model == "rtdetr-x.pt" and a.device == "cpu"
 

@@ -2,7 +2,7 @@
 
     uv run python -m dataset.rtdetr_tiled --prepare-only
     uv run python -m dataset.rtdetr_tiled --train
-    uv run python -m dataset.rtdetr_tiled --weights weights/E2_rtdetr_tiled_best.pt --exp E2_rtdetr_tiled
+    uv run python -m dataset.rtdetr_tiled --weights weights/E3_rtdetr_tiled_best.pt --exp E3_rtdetr_tiled
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from .rtdetr import (
     format_pred_lines,
 )
 
-DEFAULT_EXP = "E2_rtdetr_tiled"
+DEFAULT_EXP = "E3_rtdetr_tiled"
 TILED_ROOT = ROOT / "data" / "pcb_tiled"
 
 

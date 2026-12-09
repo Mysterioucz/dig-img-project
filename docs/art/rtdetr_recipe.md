@@ -6,8 +6,8 @@ Use the existing raw board images and `data/pcb/data.yaml` with the frozen board
 
 | Run | Train and test size | Question |
 |---|---:|---|
-| `E2_rtdetr_640` | 640 | How does the RT-DETR recipe compare with the YOLO11n baselines at the same nominal size and 50-epoch budget? |
-| `E2_rtdetr_1024` | 1024 | Does increasing train and test resolution together improve RT-DETR recall and localization? |
+| `E3_rtdetr_640` | 640 | How does the RT-DETR recipe compare with the YOLO11n baselines at the same nominal size and 50-epoch budget? |
+| `E3_rtdetr_1024` | 1024 | Does increasing train and test resolution together improve RT-DETR recall and localization? |
 
 The YOLO11n comparison is between complete recipes. Model capacity, augmentation, freezing, optimization, and resize behavior differ. The RT-DETR pair varies only resolution. For boxes measuring 49–78 px along a ~3000 px board axis, the corresponding spans are roughly **10–17 px at 640**, **17–27 px at 1024**, and **21–33 px at 1280**. RT-DETR square-resizes, so the effective scale depends on the original axis length. At 1024 the input has 2.56× the pixels of 640. At 1280 it has 4×, with additional attention cost and memory pressure. Use 1024 as the high-resolution point on the 16 GB T4. [RT-DETR prediction preprocessing](https://docs.ultralytics.com/reference/models/rtdetr/predict/)
 
@@ -22,7 +22,7 @@ aug = dict(AUGMENT, mosaic=0.0, scale=0.10, degrees=5.0,
 for size in (640, 1024):
     RTDETR("rtdetr-l.pt").train(
         data="data/pcb/data.yaml", device=0, seed=42, deterministic=False,
-        imgsz=size, project="runs", name=f"E2_rtdetr_{size}",
+        imgsz=size, project="runs", name=f"E3_rtdetr_{size}",
         epochs=50, patience=0, batch=2, nbs=8,
         optimizer="AdamW", lr0=1e-4, weight_decay=1e-4,
         warmup_epochs=3.0, warmup_bias_lr=0.0, cos_lr=True, lrf=0.1,
@@ -43,7 +43,7 @@ AdamW at 1e-4 is a conservative starting point informed by the original RT-DETR 
 Load each `best.pt` with `RTDETR` and predict each sorted test JPG at its assigned size, `conf=0.001`, `max_det=300`, batch 1 and `half=False`. Use the native RT-DETR predictor and retain confidence scores. Verify the class names against `dataset.prepare.CLASSES` and map by name. Export one file per image under `results/<EXP>/preds/` with the baseline format `class_id cx cy w h confidence`, using `boxes.xywhn` normalized to the **original** image. Time the same per-image prediction loop after warmup if reporting FPS. Existing E0 FPS is hardware-specific. [Baseline exporter](../src/dataset/baseline.py) · [RT-DETR predictor](https://github.com/ultralytics/ultralytics/blob/v8.4.228/ultralytics/models/rtdetr/predict.py)
 
 ```bash
-for exp in E2_rtdetr_640 E2_rtdetr_1024; do
+for exp in E3_rtdetr_640 E3_rtdetr_1024; do
     uv run python -m dataset.evaluate "$exp"
     uv run python -m dataset.explore --pred "$exp"
 done

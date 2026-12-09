@@ -1,4 +1,4 @@
-"""Kaggle headless GPU script for E2_rtdetr_1024 (RT-DETR-L @ 1024px, 50 epochs)."""
+"""Kaggle headless GPU script for E3_rtdetr_1024 (RT-DETR-L @ 1024px, 50 epochs)."""
 from __future__ import annotations
 
 import os
@@ -13,7 +13,7 @@ WORK = Path("/kaggle/working")
 REPO_DIR = WORK / "dig-img-project"
 REPO_URL = "https://github.com/Mysterioucz/dig-img-project.git"
 BRANCH = "feat/art-rtdetr"
-EXP_NAME = "E2_rtdetr_1024"
+EXP_NAME = "E3_rtdetr_1024"
 
 
 def run(cmd: list[str], cwd: Path | None = None) -> None:

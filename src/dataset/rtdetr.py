@@ -1,7 +1,7 @@
 """E2 RT-DETR: transformer detector trained on our board-disjoint split with dataset.preprocess.AUGMENT.
 
-    uv run python -m dataset.rtdetr --train          # train + evaluate -> results/E2_rtdetr/
-    uv run python -m dataset.rtdetr --train --exp E2_rtdetr_1024 --imgsz 1024
+    uv run python -m dataset.rtdetr --train          # train + evaluate -> results/E3_rtdetr/
+    uv run python -m dataset.rtdetr --train --exp E3_rtdetr_1024 --imgsz 1024
     uv run python -m dataset.rtdetr --weights X.pt --exp NAME --note "..."   # inference + evaluate only
 """
 from __future__ import annotations
@@ -118,7 +118,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--lr0", type=float, help="optional initial learning rate")
     ap.add_argument("--device", default=None, help="0 / mps / cpu (default: best available)")
     ap.add_argument("--weights", help="inference only: weights to evaluate (default weights/<exp>_best.pt)")
-    ap.add_argument("--exp", default="E2_rtdetr")
+    ap.add_argument("--exp", default="E3_rtdetr")
     ap.add_argument("--note", default="RT-DETR-L with dataset.preprocess.AUGMENT, board-disjoint split, seed 42")
     return ap
 
